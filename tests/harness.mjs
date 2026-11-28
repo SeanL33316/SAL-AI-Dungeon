@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const clone = value => JSON.parse(JSON.stringify(value));
-export const beats = Array.from({ length: 8 }, (_, i) => `${i + 1}. A familiar neighbor reveals another local mystery`).join('\n');
+export const beats = ['A familiar neighbor reveals another local mystery', 'A familiar neighbor discovers a missing map', 'A familiar neighbor brings news from town', 'A familiar neighbor requests a quiet favor', 'A familiar neighbor prepares a village festival', 'A familiar neighbor hears a troubling rumor', 'A familiar neighbor repairs the old bridge', 'A familiar neighbor receives an unexpected letter'].map((item,i) => `${i + 1}. ${item}`).join('\n');
 export class Adventure {
   constructor(packageName = 'SAL-only', options = {}) {
     this.packageName = packageName;

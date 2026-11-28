@@ -9,7 +9,7 @@ Automated tests can validate JavaScript behavior, but they cannot fully reproduc
 - [ ] Confirm no duplicate modifier wrappers remain.
 - [ ] Confirm `SAL Settings` appears.
 - [ ] Confirm `Current Story Arc` appears.
-- [ ] Enter `/sal status`; confirm the displayed version is v1.3.11.
+- [ ] Enter `/sal status`; confirm the displayed version is v1.3.12.
 
 ## SAL-only behavior
 
@@ -67,6 +67,12 @@ Automated tests can validate JavaScript behavior, but they cannot fully reproduc
 - [ ] Generate a five-item arc; confirm its first removal occurs seven story turns after saving with default settings.
 - [ ] Upgrade a v1.3.10 adventure; confirm its saved arc, next refresh date, NPC brains, and pacing continue without a reset.
 - [ ] Check actual hook resource usage, especially combined-package NPC counts, against the documented 16 MB / 2-second limits.
+
+## v1.3.12 reliability checks
+
+- [ ] Manually replace the arc with a conflicting possibility; inspect Context for the player-first rules before Recent Story and verify the newest action remains last.
+- [ ] Confirm a valid 5–8-item model response saves; if a model returns fewer than five distinct usable ideas, confirm the previous arc and pacing survive.
+- [ ] Confirm an existing v1.3.11 adventure upgrades without resetting its arc or NPC brains.
 
 ## Record before release
 

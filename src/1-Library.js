@@ -2,7 +2,7 @@
 // INNER SELF + STORY ARC LIGHT (SAL) — COMBINED AI DUNGEON LIBRARY
 // ============================================================================
 // Inner Self v1.0.2 — LewdLeah
-// Story Arc Light (SAL) v1.3.11
+// Story Arc Light (SAL) v1.3.12
 //
 // Structure follows the proven scenario build:
 //   Library = all core code
@@ -8794,7 +8794,7 @@ function AutoCards(inHook, inText, inStop) {
 // Your other library scripts go here
 
 // ============================================================================
-// SAL — STORY ARC LIGHT — AI DUNGEON LIBRARY — v1.3.11
+// SAL — STORY ARC LIGHT — AI DUNGEON LIBRARY — v1.3.12
 // ============================================================================
 // Standalone player-first story direction for AI Dungeon.
 // Paste this entire file into the Library tab.
@@ -8804,7 +8804,7 @@ function AutoCards(inHook, inText, inStop) {
 // Output wrappers will coordinate with it automatically.
 // ============================================================================
 
-const SAL_VERSION = "1.3.11";
+const SAL_VERSION = "1.3.12";
 const SAL_INITIAL_WAIT_TURNS = 10;
 const SAL_MIN_ARC_ITEMS = 5;
 const SAL_PROMPT_VERSION = 3;
@@ -9372,7 +9372,7 @@ function SAL_appendContextBlock(baseText, blockText, trackPlanningTrim, extraRes
 function SAL_softArcText(numbered) {
   const clean = String(numbered || "").trim();
   if (!clean) return "";
-  return [
+  const header = [
     "OPTIONAL STORY ARC LIGHT POSSIBILITIES:",
     "The player's newest explicit input has absolute priority over every item below.",
     "Respond to the player's newest action or dialogue in this very next response.",
@@ -9381,9 +9381,11 @@ function SAL_softArcText(numbered) {
     "Never force, assume, or manufacture a player decision just to advance a beat.",
     "Delay, alter, replace, or discard any beat that conflicts with what the player does.",
     "These are possible futures, not completed events or NPC memories.",
-    "NPCs act only on knowledge they have learned; private beliefs are not shared facts.",
-    clean
+    "NPCs act only on knowledge they have learned; private beliefs are not shared facts."
   ].join("\n");
+  // Keep saved legacy headers readable, but enforce the canonical rules at injection.
+  const possibilities = clean.startsWith(header + "\n") ? clean.slice(header.length + 1) : clean;
+  return header + "\n" + possibilities;
 }
 
 function SAL_cleanArcItem(value) {
@@ -9399,24 +9401,38 @@ function SAL_extractArcResult(text) {
   if (typeof text !== "string" || text.length > SAL_MAX_GENERATED_CHARS) {
     return { count: 0, numbered: "" };
   }
-  let raw = text
-    .replace(/\r/g, "")
-    .replace(/<br\s*\/?\s*>/gi, "\n")
-    .trim();
-  raw = raw.replace(/^```[A-Za-z0-9_-]*\s*/i, "").replace(/\s*```$/i, "").trim();
+  let raw = text.replace(/\r/g, "").replace(/<br\s*\/?\s*>/gi, "\n").trim();
+  raw = raw.replace(/^\x60\x60\x60[A-Za-z0-9_-]*\s*/i, "").replace(/\s*\x60\x60\x60$/i, "").trim();
 
-  const usable = items => items.map(SAL_cleanArcItem)
-    .filter(item => item && item.length <= SAL_MAX_ITEM_CHARS).slice(0, 8);
-  const makeResult = (items) => {
+  // Reject filler and repeated ideas without imposing the prompt's ideal word
+  // count. Short phrases and languages without spaces remain supported.
+  const filler = /^(?:hope (?:this|these) helps?|(?:let me know|feel free to ask)\b.*|(?:thank you|thanks|sure|okay|ok|yes|no|maybe|of course))[.!?]*$/i;
+  const usable = items => {
+    const seen = new Set(), clean = [];
+    for (const value of items) {
+      let item = SAL_cleanArcItem(value);
+      item = item.replace(/(?:[.!?]\s+|\s+)(?:Hope (?:this|these) helps?|Let me know if you (?:need|want).*)[.!?]*$/i, "").trim();
+      if (!item || item.length > SAL_MAX_ITEM_CHARS || filler.test(item)) continue;
+      const words = item.split(/\s+/).filter(word => /[\p{L}\p{N}]/u.test(word));
+      const unsegmented = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u.test(item);
+      if (!/\p{L}/u.test(item) || (words.length < 2 && !(unsegmented && Array.from(item).length >= 4))) continue;
+      const key = item.normalize("NFKC").toLowerCase().replace(/[\p{P}\p{S}\s]+/gu, "");
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      clean.push(item);
+      if (clean.length === 8) break;
+    }
+    return clean;
+  };
+  const result = items => {
     const clean = usable(items);
-    if (clean.length < SAL_MIN_ARC_ITEMS) return null;
     return {
       count: clean.length,
-      numbered: clean.map((item, index) => `${index + 1}. ${item}`).join("\n")
+      numbered: clean.length >= SAL_MIN_ARC_ITEMS
+        ? clean.map((item, index) => (index + 1) + ". " + item).join("\n")
+        : ""
     };
   };
-
-  let bestCount = 0;
 
   const jsonCandidates = [raw];
   const firstBracket = raw.indexOf("[");
@@ -9424,81 +9440,67 @@ function SAL_extractArcResult(text) {
   if (firstBracket >= 0 && lastBracket > firstBracket) {
     jsonCandidates.push(raw.slice(firstBracket, lastBracket + 1));
   }
-
   for (const candidate of jsonCandidates) {
     try {
       const parsed = JSON.parse(candidate);
-      if (Array.isArray(parsed)) {
-        const clean = usable(parsed);
-        bestCount = Math.max(bestCount, Math.min(8, clean.length));
-        const result = makeResult(clean);
-        if (result) return result;
-      }
+      // A recognized format must pass validation on its own; do not reinterpret
+      // a rejected array or list as unrelated plain text.
+      if (Array.isArray(parsed)) return result(parsed);
     } catch (_) {}
   }
 
   const numberedRaw = raw
     .replace(/\[\s*([1-8])\s*\]/g, "$1.")
     .replace(/\b(?:option|possibility|beat|idea)[ \t]*#?[ \t]*([1-8])[ \t]*(?=[:.)\-–—])/gi, "$1");
-  const markerRegex = /(^|[\n\r]|\s)(?:[-*•]\s*)?(?:\*\*)?(?:#\s*)?([1-8])\s*(?:[.)\:：\-–—])(?:\*\*)?\s*/g;
+  const lines = numberedRaw.split("\n");
+  const lineMarker = /^\s*(?:[-*•][ \t]*)?(?:\*\*)?(?:#[ \t]*)?([1-8])[ \t]*(?:[.):：\-–—])(?:\*\*)?(?=[ \t]|$)[ \t]*(.*)$/;
+  const numberedLines = lines.map(line => line.match(lineMarker)).filter(Boolean);
+
+  // Prefer real line boundaries, preventing a clock time such as 2:30 in a
+  // possibility from being interpreted as the next list marker.
+  const bestRun = markers => {
+    let run = [], best = [];
+    for (const marker of markers) {
+      if (marker.number === 1) run = [marker];
+      else if (run.length && marker.number === run.length + 1) run.push(marker);
+      else run = [];
+      if (run.length > best.length) best = run.slice();
+      if (best.length >= 8) break;
+    }
+    return best;
+  };
+  if (numberedLines.length > 1) {
+    return result(bestRun(numberedLines.map(match => ({number:Number(match[1]), item:match[2]}))).map(marker => marker.item));
+  }
+
+  // Keep single-line list compatibility, but require whitespace after a marker
+  // so times, decimals and similar numeric expressions are not split.
+  const markerRegex = /(^|\s)(?:[-*•][ \t]*)?(?:\*\*)?(?:#[ \t]*)?([1-8])[ \t]*(?:[.):：\-–—])(?:\*\*)?(?=\s|$)[ \t]*/g;
   const markers = [];
   let match;
   while ((match = markerRegex.exec(numberedRaw)) !== null) {
-    markers.push({
-      number: Number(match[2]),
-      markerStart: match.index + match[1].length,
-      bodyStart: markerRegex.lastIndex
-    });
+    markers.push({number:Number(match[2]), markerStart:match.index + match[1].length, bodyStart:markerRegex.lastIndex});
   }
-
-  let sequence = [];
-  let bestSequence = [];
-  for (const marker of markers) {
-    if (marker.number === 1) {
-      sequence = [marker];
-    } else if (sequence.length && marker.number === sequence.length + 1) {
-      sequence.push(marker);
-    }
-
-    if (sequence.length > bestSequence.length) bestSequence = sequence.slice();
-    if (bestSequence.length >= 8) break;
-  }
-
-  if (bestSequence.length) {
-    const items = usable(bestSequence.map((marker, index) => {
-      const end = index < bestSequence.length - 1
-        ? bestSequence[index + 1].markerStart
-        : numberedRaw.length;
-      return SAL_cleanArcItem(numberedRaw.slice(marker.bodyStart, end));
+  if (markers.length) {
+    const run = bestRun(markers);
+    return result(run.map(marker => {
+      const following = markers[markers.indexOf(marker) + 1];
+      // Unnumbered closing lines are not part of a numbered possibility.
+      return numberedRaw.slice(marker.bodyStart, following ? following.markerStart : numberedRaw.length).split("\n")[0];
     }));
-    bestCount = Math.max(bestCount, items.length);
-    const result = makeResult(items);
-    if (result) return result;
   }
 
-  const lines = raw.split("\n").map(line => line.trim()).filter(Boolean);
+  const plainLines = raw.split("\n").map(line => line.trim()).filter(Boolean);
+  const bullets = plainLines.map(line => line.match(/^[-*•]\s+(.+)/)).filter(Boolean);
+  if (bullets.length) return result(bullets.map(match => match[1]));
 
-  const bullets = usable(lines
-    .map(line => line.match(/^[-*•]\s+(.+)/))
-    .filter(Boolean)
-    .map(match => SAL_cleanArcItem(match[1]))
-    .filter(Boolean));
-  bestCount = Math.max(bestCount, Math.min(8, bullets.length));
-  const bulletResult = makeResult(bullets);
-  if (bulletResult) return bulletResult;
-
-  const plain = lines.filter(line => {
+  const plain = plainLines.filter(line => {
     if (/^(?:story arc|future possibilities|outline|here(?:'s| is))/i.test(line)) return false;
     const words = line.split(/\s+/).filter(Boolean).length;
-    return words >= 2 && words <= 14 && line.length <= 180;
+    return words <= 14 && line.length <= 180;
   });
-  bestCount = Math.max(bestCount, Math.min(8, plain.length));
-  if (lines.length <= 12) {
-    const plainResult = makeResult(plain);
-    if (plainResult) return plainResult;
-  }
-
-  return { count: Math.min(8, bestCount), numbered: "" };
+  const parsed = result(plain);
+  return plainLines.length <= 12 ? parsed : {count:parsed.count, numbered:""};
 }
 
 function SAL_extractNumberedArc(text) {
@@ -9677,7 +9679,7 @@ function SAL_injectArc(baseText) {
 
   const guidance = [
     "<<STORY ARC LIGHT — OPTIONAL GUIDANCE>>",
-    s.arc,
+    SAL_softArcText(s.arc),
     "<<END STORY ARC LIGHT>>"
   ].join("\n");
 

@@ -1,6 +1,6 @@
 # SAL-only
 
-Use this folder when you want **Story Arc Light v1.3.11 without Inner Self or Auto-Cards**.
+Use this folder when you want **Story Arc Light v1.3.12 without Inner Self or Auto-Cards**.
 
 ## Install
 

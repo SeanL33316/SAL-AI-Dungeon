@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.12 — reliability update (draft)
+
+- Reject duplicate or trivial generated possibilities and preserve the existing arc when fewer than five usable unique ideas remain.
+- Prefer numbered line boundaries over inline markers; avoid interpreting clock times or decimals as list numbers and omit common closing remarks.
+- Apply the existing player-first rules at context injection, even after manual Story Card edits; retain existing saved cards and pacing.
+- Add regression coverage for both packages. Live AI Dungeon acceptance remains outstanding.
+
 ## 1.3.11 — combined coordination update (2026-11-01)
 
 - Integrates the reviewed v1.3.9 release candidate into v1.3.10 without losing player-priority guidance placement, compact notices, or saved-arc pacing.

@@ -3,9 +3,9 @@ const assert = require("node:assert/strict");
 const { loadSal } = require("./helpers");
 
 for (const packageName of ["SAL-only", "combined"]) {
-  test(packageName + ": reports SAL v1.3.11", () => {
+  test(packageName + ": reports SAL v1.3.12", () => {
     const { api } = loadSal(packageName);
-    assert.equal(api.SAL_VERSION, "1.3.11");
+    assert.equal(api.SAL_VERSION, "1.3.12");
   });
 
   test(packageName + ": accepts five numbered arc possibilities", () => {

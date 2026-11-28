@@ -1,6 +1,6 @@
 # Story Arc Light (SAL) for AI Dungeon
 
-**Story Arc Light (SAL) v1.3.11** gives AI Dungeon stories a lightweight, flexible sense of direction without turning an outline into a railroad.
+**Story Arc Light (SAL) v1.3.12** gives AI Dungeon stories a lightweight, flexible sense of direction without turning an outline into a railroad.
 
 This repository contains two ready-to-paste packages:
 
@@ -144,9 +144,9 @@ GitHub Actions runs the same suite for pull requests and release branches.
 
 [Open an issue](https://github.com/SeanL33316/SAL-AI-Dungeon/issues) with the SAL version, package, steps, expected/actual behavior, exact error, and `/sal status`. Include the model and whether the problem followed Retry, Undo, or an update. Remove private story text before sharing logs. [Contributing](CONTRIBUTING.md) explains local checks and customization boundaries.
 
-## Version 1.3.11 highlights
+## Version 1.3.12 highlights
 
-v1.3.11 integrates the reviewed v1.3.9 coordination fixes with v1.3.10's player-priority improvements:
+v1.3.12 integrates the reviewed v1.3.9 coordination fixes with v1.3.10's player-priority improvements:
 
 - NPC thoughts, NPC memory updates, SAL guidance, and story-turn counting work together during narrative calls;
 - guidance remains before Recent Story, including after long-context trimming;

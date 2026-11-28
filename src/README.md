@@ -1,6 +1,6 @@
 # Inner Self + SAL combined package
 
-Use this folder for **Inner Self + Story Arc Light (SAL) v1.3.11**. The Library also contains the Auto-Cards version bundled with the upstream Inner Self source.
+Use this folder for **Inner Self + Story Arc Light (SAL) v1.3.12**. The Library also contains the Auto-Cards version bundled with the upstream Inner Self source.
 
 ## Install
 
@@ -19,7 +19,7 @@ Do not combine these with the files from `SAL-only/`; this folder already contai
 2. Confirm SAL created `SAL Settings` and `Current Story Arc`.
 3. Enter `/sal` to check SAL status.
 4. Open Inner Self's configuration card and set the player/NPC names you want Inner Self to manage.
-5. If you enable Auto-Cards through Inner Self, SAL v1.3.11 coordinates private events so a typed player action is not replaced by background card generation.
+5. If you enable Auto-Cards through Inner Self, SAL v1.3.12 coordinates private events so a typed player action is not replaced by background card generation.
 
 If anything looks mismatched, replace **all four** script tabs from this folder before debugging individual functions.
 
