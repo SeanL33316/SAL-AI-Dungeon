@@ -6,10 +6,10 @@ This setup uses the combined package and enables the Auto-Cards integration bund
 
 Use the complete `src/` package:
 
-- Library → [`../src/1-Library.js`](../src/1-Library.js)
-- Input → [`../src/2-Input.js`](../src/2-Input.js)
-- Context → [`../src/3-Context.js`](../src/3-Context.js)
-- Output → [`../src/4-Output.js`](../src/4-Output.js)
+- Library → [`../src/1-Library.js`](../../../src/1-Library.js)
+- Input → [`../src/2-Input.js`](../../../src/2-Input.js)
+- Context → [`../src/3-Context.js`](../../../src/3-Context.js)
+- Output → [`../src/4-Output.js`](../../../src/4-Output.js)
 
 Follow the [beginner setup](beginner.md) first. Then set **Install Auto-Cards** to true in **Configure Inner Self** if you want automatic world/story cards. Read its separate in-game configuration guide before enabling extra automation.
 

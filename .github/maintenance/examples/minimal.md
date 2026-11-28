@@ -6,10 +6,10 @@ This is the simplest supported setup.
 
 Use only the four files in `SAL-only/`:
 
-- Library → [`../SAL-only/1-Library.js`](../SAL-only/1-Library.js)
-- Input → [`../SAL-only/2-Input.js`](../SAL-only/2-Input.js)
-- Context → [`../SAL-only/3-Context.js`](../SAL-only/3-Context.js)
-- Output → [`../SAL-only/4-Output.js`](../SAL-only/4-Output.js)
+- Library → [`../SAL-only/1-Library.js`](../../../SAL-only/1-Library.js)
+- Input → [`../SAL-only/2-Input.js`](../../../SAL-only/2-Input.js)
+- Context → [`../SAL-only/3-Context.js`](../../../SAL-only/3-Context.js)
+- Output → [`../SAL-only/4-Output.js`](../../../SAL-only/4-Output.js)
 
 Replace each AI Dungeon tab completely.
 

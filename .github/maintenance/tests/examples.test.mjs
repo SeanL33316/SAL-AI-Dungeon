@@ -3,7 +3,7 @@ import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Adventure, root } from './harness.mjs';
-for (const file of ['examples/advanced.md']) {
+for (const file of ['.github/maintenance/examples/advanced.md']) {
   const snippets = [...fs.readFileSync(path.join(root,file),'utf8').matchAll(/```javascript\n([\s\S]*?)```/g)];
   snippets.forEach((match,index) => test(`${file} JavaScript example ${index+1} executes`, () => {
     const a = new Adventure('src');

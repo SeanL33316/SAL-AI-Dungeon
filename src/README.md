@@ -23,7 +23,7 @@ Do not combine these with the files from `SAL-only/`; this folder already contai
 
 If anything looks mismatched, replace **all four** script tabs from this folder before debugging individual functions.
 
-More help: [Troubleshooting](../docs/TROUBLESHOOTING.md)
+More help: [Troubleshooting](../.github/maintenance/docs/TROUBLESHOOTING.md)
 
 ## Upstream credits
 

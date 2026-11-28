@@ -22,7 +22,7 @@ Do not keep older modifier wrappers below the new files.
 
 If you see **`SAL_protectPlayerInput is not defined`**, the Library file is missing or does not match the other tabs. Replace all four tabs from this folder.
 
-More help: [Troubleshooting](../docs/TROUBLESHOOTING.md)
+More help: [Troubleshooting](../.github/maintenance/docs/TROUBLESHOOTING.md)
 
 Story Arc Light was developed from **Story Arc Engine (SAE) by Yi1i1i**:
 https://github.com/Yi1i1i/Story-Arc-Engine

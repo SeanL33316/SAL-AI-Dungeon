@@ -20,13 +20,13 @@ Keep credits and license notices intact.
 4. Preserve player-action priority over background/private work.
 5. Do not make unrelated formatting changes to bundled upstream Inner Self/Auto-Cards code.
 6. Add or update a regression test for every bug fix.
-7. Use Node.js 22+, run `npm run sync` after canonical edits, then `npm test`.
+7. Use Node.js 22+, run `npm --prefix .github/maintenance run sync` after canonical edits, then `npm --prefix .github/maintenance test`.
 8. For hook/runtime changes, run the [live-test checklist](docs/LIVE_TEST_CHECKLIST.md) in AI Dungeon before a public release.
 
 ## Tests
 
 ```bash
-npm test
+npm --prefix .github/maintenance test
 ```
 
 The test harness uses Node's built-in `node:test` and `vm` modules.

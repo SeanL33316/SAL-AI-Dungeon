@@ -5,12 +5,12 @@ import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const fail = message => { throw new Error(message); };
-const sync = spawnSync(process.execPath, [path.join(root, 'scripts/sync-packages.mjs'), '--check'], { stdio:'inherit' });
+const sync = spawnSync(process.execPath, [path.join(root, '.github/maintenance/scripts/sync-packages.mjs'), '--check'], { stdio:'inherit' });
 if (sync.status !== 0) process.exit(sync.status || 1);
-const version = JSON.parse(read('package.json')).version;
+const version = JSON.parse(read('.github/maintenance/package.json')).version;
 for (const pkg of ['SAL-only', 'src']) {
   for (const name of ['1-Library.js','2-Input.js','3-Context.js','4-Output.js']) {
     const source = read(`${pkg}/${name}`);

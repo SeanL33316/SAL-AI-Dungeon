@@ -6,10 +6,10 @@ Use this when you want persistent NPC thoughts from Inner Self and lightweight s
 
 Use only the four files in `src/`:
 
-- Library → [`../src/1-Library.js`](../src/1-Library.js)
-- Input → [`../src/2-Input.js`](../src/2-Input.js)
-- Context → [`../src/3-Context.js`](../src/3-Context.js)
-- Output → [`../src/4-Output.js`](../src/4-Output.js)
+- Library → [`../src/1-Library.js`](../../../src/1-Library.js)
+- Input → [`../src/2-Input.js`](../../../src/2-Input.js)
+- Context → [`../src/3-Context.js`](../../../src/3-Context.js)
+- Output → [`../src/4-Output.js`](../../../src/4-Output.js)
 
 Replace each AI Dungeon tab completely.
 

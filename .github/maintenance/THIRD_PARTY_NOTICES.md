@@ -2,7 +2,7 @@
 
 ## Inner Self and Auto-Cards — LewdLeah
 
-The combined Library contains Inner Self **1.0.2**, its MainSettings control panel, Auto-Cards **1.1.3**, and the optional Live Script Interface helper. Copyright (c) 2026 LewdLeah. The upstream MIT text is preserved without modification in [LICENSE-INNER-SELF](LICENSE-INNER-SELF).
+The combined Library contains Inner Self **1.0.2**, its MainSettings control panel, Auto-Cards **1.1.3**, and the optional Live Script Interface helper. Copyright (c) 2026 LewdLeah. The upstream MIT text is preserved without modification in [LICENSE-INNER-SELF](../../LICENSE-INNER-SELF).
 
 - Source: [LewdLeah/Inner-Self](https://github.com/LewdLeah/Inner-Self)
 - Pinned source commit: [`297a1a04c0e11b41f69e3e57a607b47eee34334b`](https://github.com/LewdLeah/Inner-Self/tree/297a1a04c0e11b41f69e3e57a607b47eee34334b)
@@ -28,4 +28,4 @@ The SAE source reviewed for this audit was commit [`9c5b74e66576f5db14ef6d1a4052
 
 ## SAL
 
-SAL-authored implementation, integration hooks, tests, and documentation are covered by [LICENSE](LICENSE), copyright (c) 2026 SeanL33316. This project's credit to upstream authors does not imply their endorsement of SAL's modifications.
+SAL-authored implementation, integration hooks, tests, and documentation are covered by [LICENSE](../../LICENSE), copyright (c) 2026 SeanL33316. This project's credit to upstream authors does not imply their endorsement of SAL's modifications.

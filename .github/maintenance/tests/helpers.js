@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-const ROOT = path.resolve(__dirname, "..");
+const ROOT = path.resolve(__dirname, "../../..");
 const SAL_MARKER = "// ============================================================================\n// SAL — STORY ARC LIGHT — AI DUNGEON LIBRARY";
 
 function read(relPath) {
