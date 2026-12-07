@@ -9,7 +9,7 @@ Automated tests can validate JavaScript behavior, but they cannot fully reproduc
 - [ ] Confirm no duplicate modifier wrappers remain.
 - [ ] Confirm `SAL Settings` appears.
 - [ ] Confirm `Current Story Arc` appears.
-- [ ] Enter `/sal status`; confirm the displayed version is v1.3.12.
+- [ ] Enter `/sal status`; confirm the displayed version is v1.3.13.
 
 ## SAL-only behavior
 

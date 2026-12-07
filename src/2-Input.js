@@ -1,5 +1,5 @@
 // ============================================================================
-// SAL — STORY ARC LIGHT — AI DUNGEON INPUT — v1.3.12
+// SAL — STORY ARC LIGHT — AI DUNGEON INPUT — v1.3.13
 // Paste this entire file into the Input tab.
 // ============================================================================
 
