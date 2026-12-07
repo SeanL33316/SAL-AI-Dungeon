@@ -30,6 +30,23 @@ upstream = upstream.replace(patched, original);
 const cleanupPatch = String.raw`.replace(/^\s*(?:(?:memory|memories)(?:\s+summary)?|summary|old\s+memory)\s*:\s*/i, "")`;
 if (upstream.split(cleanupPatch).length !== 2) fail('Expected documented compression cleanup patch');
 upstream = upstream.replace(cleanupPatch, String.raw`.replace(/^[\s\S]*:/g, "")`);
+// Reverse the SAL typed-turn coordination patch before verifying the upstream snapshot.
+const coordinationPatches = [
+  ["function InnerSelf(hook) {", "function InnerSelf(hook, deferPrivateWork) {"],
+  ["text = AutoCards(hook, text);", "text = AutoCards(hook, text, undefined, deferPrivateWork);"],
+  ["AutoCards(\"context\", text, stop);", "AutoCards(\"context\", text, stop, deferPrivateWork);"],
+  ["function AutoCards(inHook, inText, inStop) {", "function AutoCards(inHook, inText, inStop, deferPrivateWork) {"],
+  ["const LSI_DOMAIN = AutoCards(HOOK, TEXT, STOP);", "const LSI_DOMAIN = AutoCards(HOOK, TEXT, STOP, deferPrivateWork);"],
+  ["} else if (exceedsMemoryLimit()) {", "} else if (!deferPrivateWork && exceedsMemoryLimit()) {"],
+  ["if (exceedsMemoryLimit()) {", "if (!deferPrivateWork && exceedsMemoryLimit()) {"],
+  ["            if (isPendingGeneration()) {\n                promptGeneration();\n            } else if (isAwaitingGeneration()) {\n                AC.generation.workpiece = AC.generation.pending.shift();\n                promptGeneration();\n            } else if (isPendingCompression()) {\n                promptCompression();", "            // SAL can reserve this model call for the story after scanning and memory maintenance.\n            if (isPendingGeneration()) {\n                if (!deferPrivateWork) promptGeneration();\n            } else if (isAwaitingGeneration()) {\n                if (!deferPrivateWork) {\n                    AC.generation.workpiece = AC.generation.pending.shift();\n                    promptGeneration();\n                }\n            } else if (isPendingCompression()) {\n                if (!deferPrivateWork) promptCompression();"],
+  ["} else if ((AC.generation.cooldown <= 0) && (0 < AC.database.titles.candidates.length)) {", "} else if (!deferPrivateWork && (AC.generation.cooldown <= 0) && (0 < AC.database.titles.candidates.length)) {"],
+  ["            } else if (AC.signal.swapControlCards) {\n                if (permitOutput())", "            } else if (deferPrivateWork || AC.signal.swapControlCards) {\n                if (permitOutput())"],
+];
+for (const [original, patched] of coordinationPatches) {
+  if (upstream.split(patched).length !== 2) fail('Expected documented typed-turn coordination patch');
+  upstream = upstream.replace(patched, original);
+}
 const digest = crypto.createHash('sha256').update(upstream).digest('hex');
 if (digest !== 'c2e2ed8e664ea88ea0e35faa77287a9ad517416dbadbd2f16dc79815b3c70fea') fail('Undocumented change to bundled upstream source');
 

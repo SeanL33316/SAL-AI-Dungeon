@@ -6,7 +6,7 @@ for (const pkg of ['SAL-only', 'src']) {
   test(`${pkg}: fresh install, status/help, manual generation, failed refresh`, () => {
     const a = new Adventure(pkg);
     const first = a.turn('/sal status');
-    assert.match(first.output.text, /Story Arc Light 1\.3\.13/);
+    assert.match(first.output.text, /Story Arc Light 1\.3\.14/);
     assert.match(first.output.text, /Story Arc exists: no/);
     assert.equal(a.state.SAL.turn, 0);
     assert.equal(a.cards.filter(c => ['SAL Settings', 'Current Story Arc'].includes(c.keys)).length, 2);

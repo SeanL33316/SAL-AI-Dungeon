@@ -1,6 +1,6 @@
 # Story Arc Light (SAL) for AI Dungeon
 
-**SAL v1.3.13** — lightweight story direction that puts the player's choices first.
+**SAL v1.3.14** — lightweight story direction that puts the player's choices first.
 
 Live AI Dungeon acceptance testing is pending. Optimized Context is unsupported. Keep it disabled.
 

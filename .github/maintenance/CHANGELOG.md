@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.14 — Auto-Cards turn coordination
+
+- Keeps typed actions in the story while Auto-Cards scans for titles and processes memories. Automatic card generation and memory compression use a later Continue.
+- Queues the automatic card announcement when private generation starts. Auto-Cards still shows its normal progress and completion messages.
+
 ## 1.3.13 — SAL + Inner Self review fixes
 
 - Follow-up: hide failed planning previews from combined-package story history; reset the Optimized Context diagnostic when the flag is absent; safeguard explicitly labelled numbered player notes and ambiguous numbered blocks. Add longer typed-play and diagnostic regressions.

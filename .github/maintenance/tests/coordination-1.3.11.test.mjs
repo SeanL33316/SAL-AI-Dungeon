@@ -150,7 +150,7 @@ for (const pkg of ['SAL-only', 'src']) {
     a.state.SAL = {version:'1.3.10', turn:23, timingVersion:2, nextArcTurn:50, arcSavedTurn:15, arcStartItems:5, arcBeatsRemoved:1, arc:'1. An existing possibility'};
     a.cards = [{keys:'Current Story Arc', title:'Current Story Arc', entry:a.state.SAL.arc, type:'SAL System'}];
     a.evaluate('SAL_state()');
-    assert.equal(a.state.SAL.version, '1.3.13');
+    assert.equal(a.state.SAL.version, '1.3.14');
     assert.equal(a.state.SAL.arcSavedTurn, 15);
     assert.equal(a.state.SAL.arcStartItems, 5);
     assert.equal(a.state.SAL.arcBeatsRemoved, 1);

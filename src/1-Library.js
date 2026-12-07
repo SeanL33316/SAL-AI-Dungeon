@@ -2,7 +2,7 @@
 // INNER SELF + STORY ARC LIGHT (SAL) — COMBINED AI DUNGEON LIBRARY
 // ============================================================================
 // Inner Self v1.0.2 — LewdLeah
-// Story Arc Light (SAL) v1.3.13
+// Story Arc Light (SAL) v1.3.14
 //
 // Structure follows the proven scenario build:
 //   Library = all core code
@@ -231,7 +231,7 @@ globalThis.MainSettings = (class MainSettings {
  * Gives story characters the ability to learn, plan, and adapt over time
  * Inner Self is free and open-source for anyone! ❤️
  */
-function InnerSelf(hook) {
+function InnerSelf(hook, deferPrivateWork) {
     "use strict";
     /**
      * Scenario-level default settings
@@ -372,7 +372,7 @@ function InnerSelf(hook) {
     if (IS.AC.enabled && (typeof hook === "string") && (hook !== "context") && hasAutoCards()) {
         // Delegate to Auto-Cards for non-context hooks when enabled
         try {
-            text = AutoCards(hook, text);
+            text = AutoCards(hook, text, undefined, deferPrivateWork);
         } catch (error) {
             log(error.message);
         }
@@ -1102,7 +1102,7 @@ function InnerSelf(hook) {
                 // Run AC's context branch
                 AutoCards(null);
                 IS.AC.event = false;
-                [text, stop] = AutoCards("context", text, stop);
+                [text, stop] = AutoCards("context", text, stop, deferPrivateWork);
             } catch (error) {
                 log(error.message);
             }
@@ -2812,7 +2812,7 @@ I hope you will have lots of fun!
  * General-purpose usefulness and compatibility with other scenarios/scripts were my design priorities
  * Auto-Cards is fully open-source, please copy for use within your own projects! ❤️
  */
-function AutoCards(inHook, inText, inStop) {
+function AutoCards(inHook, inText, inStop, deferPrivateWork) {
     "use strict"; const S = {
     /*
     Default Auto-Cards settings
@@ -4008,7 +4008,7 @@ function AutoCards(inHook, inText, inStop) {
         // Silly recursion shenanigans
         state.LSIv2 = AC;
         AC.config.LSIv2 = false;
-        const LSI_DOMAIN = AutoCards(HOOK, TEXT, STOP);
+        const LSI_DOMAIN = AutoCards(HOOK, TEXT, STOP, deferPrivateWork);
         // Is this lazy loading mechanism overkill? Yes. But it's fun!
         const factories = O.f({
             library: () => ({
@@ -5314,7 +5314,7 @@ function AutoCards(inHook, inText, inStop) {
                     break;
                 } else if (!card.entry.startsWith("{title: ")) {
                     continue;
-                } else if (exceedsMemoryLimit()) {
+                } else if (!deferPrivateWork && exceedsMemoryLimit()) {
                     const titleHeaderMatch = card.entry.match(titleHeaderMatcher);
                     if (titleHeaderMatch && isAuto(titleHeaderMatch[1])) {
                         prepareMemoryCompression(titleHeaderMatch[1].toLowerCase());
@@ -5358,7 +5358,7 @@ function AutoCards(inHook, inText, inStop) {
                         if (associationsHashed.size() === 0) {
                             delete AC.database.memories.associations[titleKey];
                         }
-                        if (exceedsMemoryLimit()) {
+                        if (!deferPrivateWork && exceedsMemoryLimit()) {
                             breakForCompression = prepareMemoryCompression(titleKey);
                             break;
                         }
@@ -5492,16 +5492,19 @@ function AutoCards(inHook, inText, inStop) {
             // Prompt the AI to generate a new card entry, compress an existing card's memories, or continue the story
             let isGenerating = false;
             let isCompressing = false;
+            // SAL can reserve this model call for the story after scanning and memory maintenance.
             if (isPendingGeneration()) {
-                promptGeneration();
+                if (!deferPrivateWork) promptGeneration();
             } else if (isAwaitingGeneration()) {
-                AC.generation.workpiece = AC.generation.pending.shift();
-                promptGeneration();
+                if (!deferPrivateWork) {
+                    AC.generation.workpiece = AC.generation.pending.shift();
+                    promptGeneration();
+                }
             } else if (isPendingCompression()) {
-                promptCompression();
+                if (!deferPrivateWork) promptCompression();
             } else if (AC.signal.recheckRetryOrErase) {
                 // Do nothing 😜
-            } else if ((AC.generation.cooldown <= 0) && (0 < AC.database.titles.candidates.length)) {
+            } else if (!deferPrivateWork && (AC.generation.cooldown <= 0) && (0 < AC.database.titles.candidates.length)) {
                 // Prepare to automatically construct a new plot-relevant story card by selecting a title
                 let selectedTitle = (function() {
                     if (AC.database.titles.candidates.length === 1) {
@@ -5815,7 +5818,7 @@ function AutoCards(inHook, inText, inStop) {
                 if (permitOutput()) {
                     CODOMAIN.initialize(output);
                 }
-            } else if (AC.signal.swapControlCards) {
+            } else if (deferPrivateWork || AC.signal.swapControlCards) {
                 if (permitOutput()) {
                     CODOMAIN.initialize(output);
                 }
@@ -8794,7 +8797,7 @@ function AutoCards(inHook, inText, inStop) {
 // Your other library scripts go here
 
 // ============================================================================
-// SAL — STORY ARC LIGHT — AI DUNGEON LIBRARY — v1.3.13
+// SAL — STORY ARC LIGHT — AI DUNGEON LIBRARY — v1.3.14
 // ============================================================================
 // Standalone player-first story direction for AI Dungeon.
 // Paste this entire file into the Library tab.
@@ -8804,7 +8807,7 @@ function AutoCards(inHook, inText, inStop) {
 // Output wrappers will coordinate with it automatically.
 // ============================================================================
 
-const SAL_VERSION = "1.3.13";
+const SAL_VERSION = "1.3.14";
 const SAL_INITIAL_WAIT_TURNS = 10;
 const SAL_MIN_ARC_ITEMS = 5;
 const SAL_PROMPT_VERSION = 3;

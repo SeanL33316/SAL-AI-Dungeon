@@ -43,9 +43,13 @@ export class Adventure {
     });
     vm.createContext(context);
     vm.runInContext('Math.random = () => 0.1', context);
-    const library = fs.readFileSync(path.join(root, this.packageName, '1-Library.js'), 'utf8');
+    const read = file => {
+      const source = fs.readFileSync(path.join(root, this.packageName, file), 'utf8');
+      return this.options.source ? this.options.source(file, source) : source;
+    };
+    const library = read('1-Library.js');
     const file = { input: '2-Input.js', context: '3-Context.js', output: '4-Output.js' }[hook];
-    const source = library + '\n' + (this.options.setup || '') + '\n' + (file ? fs.readFileSync(path.join(root, this.packageName, file), 'utf8') : '') + '\n' + extra;
+    const source = library + '\n' + (this.options.setup || '') + '\n' + (file ? read(file) : '') + '\n' + extra;
     const result = vm.runInContext(source, context, { timeout: 2000, filename: `${this.packageName}/${hook}` });
     this.state = clone(context.state);
     this.cards = clone(context.storyCards);

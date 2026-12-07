@@ -1,5 +1,5 @@
 // ============================================================================
-// SAL — STORY ARC LIGHT — AI DUNGEON OUTPUT — v1.3.13
+// SAL — STORY ARC LIGHT — AI DUNGEON OUTPUT — v1.3.14
 // Paste this entire file into the Output tab.
 // ============================================================================
 
@@ -27,7 +27,10 @@ if (sal.commandPending) {
   sal.innerSelfTaskActive = false;
   sal.realPlayerInputThisTurn = false;
 } else {
-  if (SAL_hasInnerSelf()) InnerSelf("output");
+  if (SAL_hasInnerSelf()) {
+    // A suspended workpiece must never capture the player's narrative output.
+    InnerSelf("output", sal.realPlayerInputThisTurn && !sal.autoCardsCommandThisTurn);
+  }
   text = SAL_onNormalOutput(text);
 }
 

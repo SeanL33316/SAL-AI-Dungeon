@@ -9,7 +9,7 @@ Automated tests can validate JavaScript behavior, but they cannot fully reproduc
 - [ ] Confirm no duplicate modifier wrappers remain.
 - [ ] Confirm `SAL Settings` appears.
 - [ ] Confirm `Current Story Arc` appears.
-- [ ] Enter `/sal status`; confirm the displayed version is v1.3.13.
+- [ ] Enter `/sal status`; confirm the displayed version is v1.3.14.
 
 ## SAL-only behavior
 
@@ -40,9 +40,10 @@ Automated tests can validate JavaScript behavior, but they cannot fully reproduc
 - [ ] Enable Auto-Cards through Inner Self.
 - [ ] Let Auto-Cards become eligible for private work.
 - [ ] Type a real player action on a turn where background work could run.
-- [ ] Confirm the typed action is not replaced by an Auto-Cards generation message/context.
-- [ ] Use a later Continue-like turn and confirm postponed Auto-Cards work can proceed.
-- [ ] Confirm normal Auto-Cards card creation still completes.
+- [ ] Confirm the typed action produces story prose without an automatic generation toast or percentage line.
+- [ ] Press Continue and confirm the generation toast appears with the first progress line.
+- [ ] Type an action between progress steps and confirm it produces story prose. Continue again and verify that exactly one card is created.
+- [ ] Repeat with a card whose memory bank is over its limit. Confirm Continue runs compression and the refreshed memories persist.
 
 ## Commands/recovery
 

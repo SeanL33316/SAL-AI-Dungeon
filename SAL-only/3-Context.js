@@ -1,5 +1,5 @@
 // ============================================================================
-// SAL — STORY ARC LIGHT — AI DUNGEON CONTEXT — v1.3.13
+// SAL — STORY ARC LIGHT — AI DUNGEON CONTEXT — v1.3.14
 // Paste this entire file into the Context tab.
 // ============================================================================
 
@@ -30,15 +30,15 @@ if (sal.commandPending) {
   let innerTask = false;
 
   if (SAL_hasInnerSelf()) {
-    // Let Auto-Cards read the story normally on typed turns. Only private work
-    // that would replace a typed player action is postponed, just below.
-    InnerSelf("context");
+    const deferPrivateWork = sal.realPlayerInputThisTurn && !sal.autoCardsCommandThisTurn;
+    // Scan and maintain memories on typed turns without starting private model work.
+    InnerSelf("context", deferPrivateWork);
     innerTask = SAL_hasInnerSelfTask();
 
     // Auto-Cards private generation must never replace a typed player action.
     // If Auto-Cards/Inner Self queued private work, postpone it and restore the
     // player's original narrative call. The queued work can run on a later Continue.
-    if (sal.realPlayerInputThisTurn && !sal.autoCardsCommandThisTurn && innerTask) {
+    if (deferPrivateWork && innerTask) {
       SAL_postponeAutoCardsForPlayerInput();
       if (state.InnerSelf) state.InnerSelf.agent = "";
       if (state.InnerSelf && state.InnerSelf.AC) state.InnerSelf.AC.event = false;

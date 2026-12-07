@@ -16,7 +16,9 @@ Before this release preparation, the bundled prefix matched that upstream file e
 
 **Auto-Cards compression cleanup:** the release branch also replaces a greedy prefix expression with a recognized memory-label prefix, preserving prose containing colons.
 
-The first patch is identified inline with `// SAL patch: preserve valid memories.`. Repository checks reverse both patches and verify the normalized upstream hash, so accidental vendor changes fail verification. SAL coordination behavior lives in SAL's own core/hooks rather than rewriting Inner Self.
+**Auto-Cards turn coordination:** SAL 1.3.14 passes a typed-turn flag through Inner Self and Auto-Cards. This defers private generation and compression at their scheduling and capture points while allowing title scanning and memory maintenance. The default standalone flow remains unchanged.
+
+Repository checks reverse the three local patches and verify the normalized upstream hash.
 
 Preserve upstream authorship, comments, license, and this patch record when redistributing or updating the combined bundle. This is not a new official release of Inner Self or Auto-Cards.
 

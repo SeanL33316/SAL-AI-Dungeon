@@ -77,7 +77,7 @@ The combined package distinguishes:
 - **SAL private planning** — SAL exclusively owns the planning model call;
 - **explicit player actions** — highest priority.
 
-Auto-Cards runs its normal context processing on typed turns. Only when enabled Auto-Cards private work actually collides with a typed player action does SAL restore the player's call and call the upstream `AutoCards().API.postponeEvents(...)` API so the background event can run later instead of replacing the action. Longer existing postponements and the integration’s forced-install flag are preserved. Explicit `/ac` commands retain upstream behavior.
+On typed turns, SAL asks Inner Self to let Auto-Cards scan titles and process memories while reserving the model call for the story. Auto-Cards defers starting or resuming generation and compression, and passes through narrative output without advancing private work. Continue resumes private work with the upstream progress display. Explicit `/ac` commands follow the upstream path. SAL retains its fallback postponement for a conflicting private event.
 
 ## Bundled upstream code
 
