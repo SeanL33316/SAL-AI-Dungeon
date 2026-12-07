@@ -52,9 +52,17 @@ If the problem repeats:
 2. replace all four matching script files;
 3. keep the existing Story Cards/state unless you specifically want a full reset.
 
+## SAL keeps saying "SAL skipped", or the arc seems to have no effect
+
+Check `/sal status` for **AI Dungeon Optimized Context setting**. If it says `on`, turn off AI Dungeon's Optimized Context setting for this adventure. With it on, AI Dungeon may ignore text that scripts add to the context, so SAL's guidance and planning prompt may never reach the AI. This is still being confirmed in live testing. `unknown` means the platform did not report the setting.
+
+## Auto-Cards rarely creates cards
+
+Auto-Cards reads the story on every turn. When it wants to generate a card on a turn where you typed an action, SAL postpones that private generation so your action is not replaced. Generation then happens on a later **Continue** turn. If you almost never press Continue, new cards appear slowly.
+
 ## A typed action was replaced by background Auto-Cards work
 
-The v1.3.11 combined package postpones enabled Auto-Cards private generation when a real player action is present.
+The combined package postpones enabled Auto-Cards private generation when it would replace a real player action. Auto-Cards still reads the story on those turns.
 
 If this still happens, check for a mixed-version installation first. If the complete release still reproduces it, report the action and task sequence; reinstalls cannot resolve every integration issue. Replace **all four** files from `src/`.
 
@@ -115,3 +123,7 @@ Edit the card's **Entry**, one assignment per line. Use `true`/`false` and whole
 ## Collecting diagnostics
 
 Normal SAL logging is quiet. Add `debug = true` to `SAL Settings` to log failed parse output and card errors; switch it back off after reproducing the problem. Logs may contain private story text. Share the version, package, model, steps, error and status, with sensitive text removed.
+
+## Numbered player notes in a Story Arc card
+
+Use `SAL PLAYER NOTES:` and `SAL POSSIBILITIES:` on separate lines to distinguish numbered personal notes from expiring arc ideas. Legacy cards with one contiguous numbered block still expire normally; multiple unlabelled numbered blocks, or a notes label without a possibilities label, are left unchanged to avoid deleting player content. A single unlabelled numbered block cannot be distinguished from personal notes. The combined status command also hides failed planning previews to keep speculative NPCs out of story history.

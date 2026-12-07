@@ -78,6 +78,7 @@ function SAL_state() {
   if (typeof s.settingsWarning !== "string") s.settingsWarning = "";
   if (typeof s.lastGuidanceSkipped !== "boolean") s.lastGuidanceSkipped = false;
   if (typeof s.lastCardSyncStatus !== "string") s.lastCardSyncStatus = "not checked";
+  if (!["on", "off", "unknown"].includes(s.optimizedContext)) s.optimizedContext = "unknown";
   // Preserve v1.3.10 pacing when upgrading a saved adventure.
   if (!Number.isSafeInteger(s.arcSavedTurn) || s.arcSavedTurn < -1 || s.arcSavedTurn > s.turn) s.arcSavedTurn = -1;
   if (!Number.isSafeInteger(s.arcStartItems) || s.arcStartItems < 0 || s.arcStartItems > 8) s.arcStartItems = 0;
@@ -479,6 +480,16 @@ function SAL_cleanContextNoise(value) {
   return text.replace(/\n{3,}/g, "\n\n");
 }
 
+function SAL_recordOptimizedContext() {
+  const s = SAL_state();
+  s.optimizedContext = "unknown";
+  try {
+    if (typeof info !== "undefined" && info && typeof info.useCacheEfficient === "boolean") {
+      s.optimizedContext = info.useCacheEfficient ? "on" : "off";
+    }
+  } catch (_) {}
+}
+
 function SAL_contextLimits() {
   const hasInfo = typeof info !== "undefined" && info && typeof info === "object";
   const maxChars = hasInfo && Number.isFinite(info.maxChars) ? Math.max(0, Math.floor(info.maxChars)) : 0;
@@ -574,10 +585,8 @@ function SAL_appendContextBlock(baseText, blockText, trackPlanningTrim, extraRes
   return render();
 }
 
-function SAL_softArcText(numbered) {
-  const clean = String(numbered || "").trim();
-  if (!clean) return "";
-  const header = [
+function SAL_arcHeader() {
+  return [
     "OPTIONAL STORY ARC LIGHT POSSIBILITIES:",
     "The player's newest explicit input has absolute priority over every item below.",
     "Respond to the player's newest action or dialogue in this very next response.",
@@ -588,6 +597,12 @@ function SAL_softArcText(numbered) {
     "These are possible futures, not completed events or NPC memories.",
     "NPCs act only on knowledge they have learned; private beliefs are not shared facts."
   ].join("\n");
+}
+
+function SAL_softArcText(numbered) {
+  const clean = String(numbered || "").trim();
+  if (!clean) return "";
+  const header = SAL_arcHeader();
   // Keep saved legacy headers readable, but enforce the canonical rules at injection.
   const possibilities = clean.startsWith(header + "\n") ? clean.slice(header.length + 1) : clean;
   return header + "\n" + possibilities;
@@ -712,24 +727,38 @@ function SAL_extractNumberedArc(text) {
   return SAL_extractArcResult(text).numbered;
 }
 
+function SAL_arcItemIndices(lines) {
+  const itemLine = /^[ \t]*\d+\.[ \t]+\S/;
+  const arcMarker = /^\s*SAL POSSIBILITIES:\s*$/i;
+  const notesMarker = /^\s*SAL PLAYER NOTES:\s*$/i;
+  const markers = lines.map((line, i) => arcMarker.test(line) ? i : -1).filter(i => i >= 0);
+  if (markers.length > 1) return [];
+  if (markers.length === 1) {
+    const start = markers[0] + 1;
+    const end = lines.findIndex((line, i) => i >= start && notesMarker.test(line));
+    return lines.map((line, i) => i >= start && (end < 0 || i < end) && itemLine.test(line) ? i : -1).filter(i => i >= 0);
+  }
+  // A notes marker without a corresponding possibilities marker is ambiguous.
+  if (lines.some(line => notesMarker.test(line))) return [];
+  const indices = lines.map((line, i) => itemLine.test(line) ? i : -1).filter(i => i >= 0);
+  // Multiple unlabelled blocks might contain numbered personal notes.
+  if (indices.some((i, n) => n > 0 && i !== indices[n - 1] + 1)) return [];
+  return indices;
+}
+
 function SAL_removeFirstArcItem() {
   const s = SAL_state();
   if (!s.arc.trim()) return;
   const previousArc = s.arc;
-
-  const numbered = s.arc
-    .split("\n")
-    .filter(line => /^\s*\d+\.\s+/.test(line))
-    .map(line => line.replace(/^\s*\d+\.\s+/, "").trim())
-    .filter(Boolean);
-
-  if (!numbered.length) return;
-  numbered.shift();
-
-  s.arc = numbered.length
-    ? SAL_softArcText(numbered.map((item, index) => `${index + 1}. ${item}`).join("\n"))
-    : "";
-
+  const lines = s.arc.split("\n");
+  const indices = SAL_arcItemIndices(lines);
+  if (!indices.length) return;
+  const itemLine = /^[ \t]*\d+\.[ \t]+/;
+  const items = new Set(indices.slice(1));
+  let count = 0;
+  const kept = lines.flatMap((line, i) => i === indices[0] ? [] : [items.has(i) ? (++count) + ". " + line.replace(itemLine, "").trim() : line]).join("\n");
+  const header = SAL_arcHeader();
+  s.arc = count === 0 && kept.trim() === header ? "" : kept;
   return SAL_saveArc(previousArc);
 }
 
@@ -1038,11 +1067,27 @@ function SAL_statusText() {
     `Last planning context length: ${s.lastPlanningContextLength} chars`,
     `Last planning output length: ${s.lastPlanningOutputLength} chars`,
     ...(!String(s.lastArcGenerationStatus).startsWith("success") && s.lastPlanningOutputPreview
-      ? [`Last planning output preview: ${s.lastPlanningOutputPreview}`]
+      ? [SAL_hasInnerSelf() ? "Last planning output preview: hidden to protect story history" : `Last planning output preview: ${s.lastPlanningOutputPreview}`]
       : []),
+    `AI Dungeon Optimized Context setting: ${s.optimizedContext}` +
+      (s.optimizedContext === "on" ? " (SAL guidance may not reach the AI; see Troubleshooting)" : ""),
     "",
-    s.arc || "No Story Arc has been generated yet."
+    SAL_statusArcText()
   ].join("\n");
+}
+
+function SAL_statusArcText() {
+  const s = SAL_state();
+  if (!String(s.arc || "").trim()) return "No Story Arc has been generated yet.";
+  // Utility responses are saved in story history, and Inner Self chooses NPCs
+  // by scanning that history. Listing possibilities here could wake an NPC who
+  // exists only in a hypothetical future, so the combined package points to
+  // the card instead.
+  if (SAL_hasInnerSelf()) {
+    const count = SAL_arcItemIndices(s.arc.split("\n")).length;
+    return `Story Arc possibilities: ${count}. Open the Current Story Arc Story Card to read or edit them.`;
+  }
+  return s.arc;
 }
 
 function SAL_helpText() {

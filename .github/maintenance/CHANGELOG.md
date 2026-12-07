@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — SAL + Inner Self review fixes
+
+- Follow-up: hide failed planning previews from combined-package story history; reset the Optimized Context diagnostic when the flag is absent; safeguard explicitly labelled numbered player notes and ambiguous numbered blocks. Add longer typed-play and diagnostic regressions.
+
+- Auto-Cards now reads the story and updates normally on typed turns. Only private Auto-Cards work that would replace a typed player action is postponed. Previously every typed turn paused Auto-Cards completely, so players who rarely pressed Continue got no new cards.
+- In the combined package, `/sal status` shows how many possibilities exist instead of listing them. Status text is saved in story history, and Inner Self could treat an NPC named only in a possibility as present in the story. SAL-only status still lists the arc.
+- Beat removal now deletes only the oldest numbered possibility. Notes written into the `Current Story Arc` card are kept, and SAL no longer rewrites a manual card with its own header.
+- `/sal status` reports AI Dungeon's Optimized Context setting when the platform exposes it. Troubleshooting explains the known risk.
+- Adds regression coverage for each change. Live AI Dungeon acceptance remains outstanding.
+
 ## 1.3.12 — reliability update (draft)
 
 - Reject duplicate or trivial generated possibilities and preserve the existing arc when fewer than five usable unique ideas remain.

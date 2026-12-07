@@ -62,9 +62,11 @@ v1.3.11 retains v1.3.10's guidance placement before Recent Story. The context he
 
 ## Arc pacing
 
+Beat removal deletes only the first numbered line and renumbers the rest; non-numbered lines (player notes) are preserved, and a generated arc whose possibilities are all gone becomes empty.
+
 Generated arcs retain `arcSavedTurn`, `arcStartItems`, and `arcBeatsRemoved` from v1.3.10. The removal interval is the greater of the configured removal interval and `ceil(turnsPerAICall / arcStartItems)`. Zero disables removal. Each confirmed card write advances the removal counter once; failed writes preserve both the old arc and counter for a later attempt. Failed regeneration also leaves the saved arc's pacing intact. Older and manually edited arcs keep global-turn pacing until regenerated.
 
-This pacing expires optional possibilities by age, not by detecting whether they happened. Hypothetical arc items are never programmatically copied into NPC brains; the narrative prompt also distinguishes possibilities, memories, and private NPC knowledge.
+This pacing expires optional possibilities by age, not by detecting whether they happened. Hypothetical arc items are never programmatically copied into NPC brains, and in the combined package `/sal status` reports only their count because Inner Self selects NPCs by scanning story history; the narrative prompt also distinguishes possibilities, memories, and private NPC knowledge.
 
 ## Combined-package coordination
 
@@ -75,7 +77,7 @@ The combined package distinguishes:
 - **SAL private planning** — SAL exclusively owns the planning model call;
 - **explicit player actions** — highest priority.
 
-When enabled Auto-Cards work collides with a typed player action, SAL calls the upstream `AutoCards().API.postponeEvents(...)` API so the background event can run later instead of replacing the action. Longer existing postponements and the integration’s forced-install flag are preserved. Explicit `/ac` commands retain upstream behavior.
+Auto-Cards runs its normal context processing on typed turns. Only when enabled Auto-Cards private work actually collides with a typed player action does SAL restore the player's call and call the upstream `AutoCards().API.postponeEvents(...)` API so the background event can run later instead of replacing the action. Longer existing postponements and the integration’s forced-install flag are preserved. Explicit `/ac` commands retain upstream behavior.
 
 ## Bundled upstream code
 

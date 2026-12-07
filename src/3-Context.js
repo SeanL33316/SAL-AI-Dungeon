@@ -9,6 +9,7 @@ if (typeof SAL_state !== "function") {
 
 globalThis.stop ??= false;
 const sal = SAL_state();
+SAL_recordOptimizedContext();
 
 if (sal.commandPending) {
   // Phoenix has no clean no-model command path: stop:true throws an error and
@@ -29,16 +30,14 @@ if (sal.commandPending) {
   let innerTask = false;
 
   if (SAL_hasInnerSelf()) {
-    // Auto-Cards private generation must never replace a typed player action.
-    // When it is already active, postpone background events for this one turn.
-    SAL_postponeAutoCardsForPlayerInput();
-
+    // Let Auto-Cards read the story normally on typed turns. Only private work
+    // that would replace a typed player action is postponed, just below.
     InnerSelf("context");
     innerTask = SAL_hasInnerSelfTask();
 
-    // If Auto-Cards/Inner Self queued private work anyway (for example on its
-    // first enabled turn), postpone it after the fact and restore the player's
-    // original narrative call. The queued work can run on a later Continue.
+    // Auto-Cards private generation must never replace a typed player action.
+    // If Auto-Cards/Inner Self queued private work, postpone it and restore the
+    // player's original narrative call. The queued work can run on a later Continue.
     if (sal.realPlayerInputThisTurn && !sal.autoCardsCommandThisTurn && innerTask) {
       SAL_postponeAutoCardsForPlayerInput();
       if (state.InnerSelf) state.InnerSelf.agent = "";
